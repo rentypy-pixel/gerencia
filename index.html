@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sistema de Gestión Gerencial</title>
+  <link rel="stylesheet" href="src/styles/main.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/tabler-icons.min.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <div id="app">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-logo">
+        <div class="logo-icon"><i class="ti ti-building-skyscraper"></i></div>
+        <div>
+          <h1>Gestión Gerencial</h1>
+          <p id="current-month-label">Cargando...</p>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <span class="nav-section">Semanal</span>
+        <button class="nav-item active" data-panel="panel-semana" id="nav-semana">
+          <i class="ti ti-calendar-week"></i><span>Registro semanal</span>
+        </button>
+        <button class="nav-item" data-panel="panel-tareas" id="nav-tareas">
+          <i class="ti ti-checklist"></i><span>Tareas</span>
+        </button>
+        <button class="nav-item" data-panel="panel-imagen" id="nav-imagen">
+          <i class="ti ti-photo"></i><span>Imagen resumen</span>
+        </button>
+
+        <span class="nav-section">Mensual</span>
+        <button class="nav-item" data-panel="panel-resenas" id="nav-resenas">
+          <i class="ti ti-star"></i><span>Reseñas positivas</span>
+        </button>
+        <button class="nav-item" data-panel="panel-mensual" id="nav-mensual">
+          <i class="ti ti-file-word"></i><span>Reporte mensual</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button class="btn btn-sm btn-danger" id="btn-clear-data" onclick="clearAllData()">
+          <i class="ti ti-trash"></i> Limpiar datos
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main content -->
+    <main class="main-content">
+
+      <!-- =================== PANEL: Registro Semanal =================== -->
+      <section class="panel active" id="panel-semana">
+        <div class="panel-header">
+          <div>
+            <h2>Registro semanal</h2>
+            <p>Ingresá las actividades realizadas durante la semana</p>
+          </div>
+          <select class="select-week" id="semana-select" onchange="cambiarSemana()">
+            <option value="1">Semana 1</option>
+            <option value="2">Semana 2</option>
+            <option value="3">Semana 3</option>
+            <option value="4">Semana 4</option>
+          </select>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><i class="ti ti-plus"></i> Nueva actividad</div>
+          <div class="form-grid-2">
+            <div class="form-row">
+              <label for="act-titulo">Actividad realizada</label>
+              <input type="text" id="act-titulo" placeholder="Ej: Revisión de habitaciones" />
+            </div>
+            <div class="form-row">
+              <label for="act-categoria">Categoría</label>
+              <select id="act-categoria">
+                <option>Gestión operativa</option>
+                <option>Mantenimiento</option>
+                <option>Atención al cliente</option>
+                <option>Coordinación de personal</option>
+                <option>Administrativo</option>
+                <option>Limpieza y orden</option>
+                <option>Comunicaciones</option>
+                <option>Otro</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <label for="act-obs">Observaciones / detalles</label>
+            <textarea id="act-obs" placeholder="Descripción de lo realizado, novedades, inconvenientes, resultados..."></textarea>
+          </div>
+          <div class="form-grid-2">
+            <div class="form-row">
+              <label for="act-estado">Estado</label>
+              <select id="act-estado">
+                <option value="completado">✅ Completado</option>
+                <option value="en-progreso">🔄 En progreso</option>
+                <option value="pendiente">⏳ Pendiente</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <label for="act-prioridad">Prioridad</label>
+              <select id="act-prioridad">
+                <option value="alta">Alta</option>
+                <option value="media">Media</option>
+                <option value="baja">Baja</option>
+              </select>
+            </div>
+          </div>
+          <button class="btn btn-primary" onclick="agregarActividad()">
+            <i class="ti ti-plus"></i> Agregar actividad
+          </button>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><i class="ti ti-list"></i> Actividades de la semana</div>
+          <div id="lista-actividades">
+            <div class="empty-state"><i class="ti ti-clipboard"></i><span>No hay actividades cargadas aún</span></div>
+          </div>
+        </div>
+
+        <div class="stat-row" id="stats-semana" style="display:none">
+          <div class="stat-box"><div class="sv" id="stat-total">0</div><div class="sl">Total</div></div>
+          <div class="stat-box success"><div class="sv" id="stat-done">0</div><div class="sl">Completadas</div></div>
+          <div class="stat-box info"><div class="sv" id="stat-prog">0</div><div class="sl">En progreso</div></div>
+          <div class="stat-box warn"><div class="sv" id="stat-pend">0</div><div class="sl">Pendientes</div></div>
+        </div>
+      </section>
+
+      <!-- =================== PANEL: Tareas =================== -->
+      <section class="panel" id="panel-tareas">
+        <div class="panel-header">
+          <div>
+            <h2>Gestión de tareas</h2>
+            <p>Tareas pendientes y completadas del período</p>
+          </div>
+          <button class="btn btn-primary" onclick="openModal('modal-tarea')">
+            <i class="ti ti-plus"></i> Nueva tarea
+          </button>
+        </div>
+
+        <div class="tabs-bar">
+          <button class="tab active" onclick="filterTareas('todas', this)">Todas</button>
+          <button class="tab" onclick="filterTareas('pendiente', this)">Pendientes</button>
+          <button class="tab" onclick="filterTareas('completada', this)">Completadas</button>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><i class="ti ti-checklist"></i> Lista de tareas</div>
+          <div class="task-list" id="lista-tareas">
+            <div class="empty-state"><i class="ti ti-checklist"></i><span>No hay tareas cargadas</span></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><i class="ti ti-chart-bar"></i> Progreso del mes</div>
+          <div class="progress-header">
+            <span>Tareas completadas</span>
+            <span id="progress-label">0 / 0</span>
+          </div>
+          <div class="progress-bar-wrap"><div class="progress-bar" id="progress-bar" style="width:0%"></div></div>
+        </div>
+      </section>
+
+      <!-- =================== PANEL: Imagen resumen =================== -->
+      <section class="panel" id="panel-imagen">
+        <div class="panel-header">
+          <div>
+            <h2>Imagen resumen semanal</h2>
+            <p>Generá una imagen visual para enviar a superiores</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><i class="ti ti-settings"></i> Configuración</div>
+          <div class="form-grid-2">
+            <div class="form-row">
+              <label for="img-semana">Semana a reportar</label>
+              <select id="img-semana">
+                <option value="1">Semana 1</option>
+                <option value="2">Semana 2</option>
+                <option value="3">Semana 3</option>
+                <option value="4">Semana 4</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <label for="img-titulo">Título del reporte</label>
+              <input type="text" id="img-titulo" value="Reporte Semanal de Gestión" />
+            </div>
+          </div>
+          <div class="form-row">
+            <label for="img-gerente">Nombre del gerente</label>
+            <input type="text" id="img-gerente" placeholder="Ej: Martín García" />
+          </div>
+          <div class="form-row">
+            <label for="img-mensaje">Mensaje / resumen ejecutivo</label>
+            <textarea id="img-mensaje" placeholder="Ej: Semana sin novedades. Se completaron todas las revisiones." style="min-height:55px;"></textarea>
+          </div>
+          <button class="btn btn-primary" onclick="generarImagenResumen()">
+            <i class="ti ti-photo"></i> Generar imagen resumen
+          </button>
+        </div>
+
+        <div class="card" id="card-imagen-preview">
+          <div class="card-title"><i class="ti ti-eye"></i> Vista previa</div>
+          <div class="image-placeholder" id="img-placeholder">
+            <i class="ti ti-photo"></i>
+            <p>La imagen aparecerá aquí luego de generarla</p>
+          </div>
+          <div id="generated-image-area" style="display:none">
+            <canvas id="report-canvas" width="960" height="680"></canvas>
+            <div class="actions-row" style="margin-top:12px;">
+              <button class="btn btn-success" onclick="descargarImagen()">
+                <i class="ti ti-download"></i> Descargar PNG
+              </button>
+              <button class="btn" onclick="copiarAlPortapapeles()">
+                <i class="ti ti-copy"></i> Copiar imagen
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================== PANEL: Reseñas =================== -->
+      <section class="panel" id="panel-resenas">
+        <div class="panel-header">
+          <div>
+            <h2>Reseñas positivas</h2>
+            <p>Registrá las reseñas positivas del mes por unidad</p>
+          </div>
+          <button class="btn btn-primary" onclick="guardarResenas()">
+            <i class="ti ti-device-floppy"></i> Guardar
+          </button>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><i class="ti ti-building"></i> Departamentos</div>
+          <div class="review-grid" id="review-deptos"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><i class="ti ti-home"></i> Cabañas</div>
+          <div class="review-grid" id="review-cabanas"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><i class="ti ti-chart-bar"></i> Resumen del mes</div>
+          <div class="stat-row">
+            <div class="stat-box success"><div class="sv" id="rs-total">0</div><div class="sl">Total reseñas</div></div>
+            <div class="stat-box info"><div class="sv" id="rs-mejor">—</div><div class="sl">Mejor unidad</div></div>
+            <div class="stat-box"><div class="sv" id="rs-promedio">0</div><div class="sl">Promedio/unidad</div></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================== PANEL: Reporte Mensual =================== -->
+      <section class="panel" id="panel-mensual">
+        <div class="panel-header">
+          <div>
+            <h2>Reporte mensual</h2>
+            <p>Generá el reporte Word consolidado del mes</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><i class="ti ti-user"></i> Datos del gerente</div>
+          <div class="form-grid-2">
+            <div class="form-row">
+              <label for="rep-gerente">Nombre del gerente</label>
+              <input type="text" id="rep-gerente" placeholder="Ej: Martín García" />
+            </div>
+            <div class="form-row">
+              <label for="rep-mes">Mes reportado</label>
+              <input type="text" id="rep-mes" placeholder="Ej: Mayo 2025" />
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><i class="ti ti-notes"></i> Contenido del reporte</div>
+          <div class="form-row">
+            <label for="rep-conclusiones">Conclusiones y observaciones generales del mes</label>
+            <textarea id="rep-conclusiones" placeholder="Resumen ejecutivo del mes, logros destacados, áreas de mejora..." style="min-height:90px;"></textarea>
+          </div>
+          <div class="form-row">
+            <label for="rep-objetivos">Objetivos para el mes siguiente</label>
+            <textarea id="rep-objetivos" placeholder="Metas y objetivos planificados para el próximo mes..." style="min-height:70px;"></textarea>
+          </div>
+          <div class="form-row">
+            <label for="rep-incidencias">Incidencias o novedades importantes</label>
+            <textarea id="rep-incidencias" placeholder="Problemas detectados, acciones correctivas tomadas..." style="min-height:60px;"></textarea>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><i class="ti ti-eye"></i> Resumen de datos a incluir</div>
+          <div id="preview-mensual" class="preview-box">El resumen aparecerá aquí después de hacer clic en "Previsualizar".</div>
+        </div>
+
+        <div class="actions-row">
+          <button class="btn" onclick="previsualizarReporte()">
+            <i class="ti ti-eye"></i> Previsualizar
+          </button>
+          <button class="btn btn-success" id="btn-generar-word" onclick="generarWord()">
+            <i class="ti ti-file-word"></i> Generar reporte Word
+          </button>
+        </div>
+        <p class="hint">
+          <i class="ti ti-info-circle"></i>
+          El Word incluirá: actividades de las 4 semanas, tareas completadas y pendientes, reseñas por unidad, conclusiones y objetivos.
+        </p>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- =================== MODAL: Nueva tarea =================== -->
+  <div class="modal-overlay" id="modal-tarea" onclick="overlayClose(event, 'modal-tarea')">
+    <div class="modal">
+      <div class="modal-header">
+        <h3><i class="ti ti-checklist"></i> Nueva tarea</h3>
+        <button class="modal-close" onclick="closeModal('modal-tarea')"><i class="ti ti-x"></i></button>
+      </div>
+      <div class="form-row">
+        <label for="t-desc">Descripción de la tarea</label>
+        <input type="text" id="t-desc" placeholder="¿Qué hay que hacer?" />
+      </div>
+      <div class="form-grid-2">
+        <div class="form-row">
+          <label for="t-prior">Prioridad</label>
+          <select id="t-prior">
+            <option value="alta">Alta</option>
+            <option value="media" selected>Media</option>
+            <option value="baja">Baja</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label for="t-semana">Semana asignada</label>
+          <select id="t-semana">
+            <option>Semana 1</option>
+            <option>Semana 2</option>
+            <option>Semana 3</option>
+            <option>Semana 4</option>
+            <option>General</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <label for="t-notas">Notas adicionales</label>
+        <textarea id="t-notas" placeholder="Contexto, responsables, recursos necesarios..." style="min-height:65px;"></textarea>
+      </div>
+      <div class="modal-footer">
+        <button class="btn" onclick="closeModal('modal-tarea')">Cancelar</button>
+        <button class="btn btn-primary" onclick="agregarTarea()">Agregar tarea</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast notifications -->
+  <div id="toast-container"></div>
+
+  <script src="src/utils/storage.js"></script>
+  <script src="src/utils/canvas.js"></script>
+  <script src="src/utils/wordExport.js"></script>
+  <script src="src/components/actividades.js"></script>
+  <script src="src/components/tareas.js"></script>
+  <script src="src/components/resenas.js"></script>
+  <script src="src/components/reporteMensual.js"></script>
+  <script src="src/app.js"></script>
+</body>
+</html>
